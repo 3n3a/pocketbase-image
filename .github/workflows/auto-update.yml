@@ -40,8 +40,14 @@ jobs:
             VERSION="${{ github.event.inputs.version }}"
             echo "Using manually specified version: $VERSION"
           else
-            # Fetch the latest release from PocketBase GitHub
-            LATEST_RELEASE=$(curl -s https://api.github.com/repos/pocketbase/pocketbase/releases/latest | jq -r '.tag_name')
+            # Fetch the latest release from PocketBase's BugStage instance
+            # (same query as the official `update` plugin; the GitHub repo is no longer updated)
+            LATEST_RELEASE=$(curl -fsSLG https://ganigeorgiev.com/api/collections/releases/records \
+              --data-urlencode "perPage=1" \
+              --data-urlencode "skipTotal=1" \
+              --data-urlencode "sort=-semver" \
+              --data-urlencode 'filter=channel.name="default" && channel.repository.name="pocketbase" && channel.repository.project.name="pocketbase"' \
+              | jq -er '.items[0].tag')
             # Remove 'v' prefix if present
             VERSION=$(echo "$LATEST_RELEASE" | sed 's/^v//')
             echo "Latest PocketBase release: $VERSION"

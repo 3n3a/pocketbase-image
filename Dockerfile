@@ -1,18 +1,19 @@
 FROM alpine:latest
 
 ARG BUILDARCH
-ARG PB_VERSION=0.40.5
+ARG PB_VERSION=0.43.1
 
 RUN apk add --no-cache \
   unzip \
   ca-certificates \
   curl \
-  wget
+  wget \
+  jq
 
-ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${BUILDARCH}.zip /tmp/pb.zip
-
-RUN unzip /tmp/pb.zip -d /app/
-RUN rm /tmp/pb.zip
+# PocketBase releases are hosted on BugStage (https://ganigeorgiev.com/pocketbase/pocketbase)
+COPY ./scripts/download-pocketbase.sh /tmp/download-pocketbase.sh
+RUN PB_VERSION=${PB_VERSION} PB_ARCH=${BUILDARCH} PB_DEST=/app \
+  sh /tmp/download-pocketbase.sh && rm /tmp/download-pocketbase.sh
 
 COPY ./hooks /app/pb_hooks
 COPY ./migrations /app/pb_migrations
